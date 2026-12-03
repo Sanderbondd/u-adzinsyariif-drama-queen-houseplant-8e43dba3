@@ -17,6 +17,9 @@ make.fun's "Drama Queen Houseplant" bounty, $2 in USDC.
 `main.ts` (Node 22, standard library only) writes that single line to
 `$MAKEFUN_OUTPUT_DIR/entry.txt` (or `/output/entry.txt` when unset). The
 line is 131 characters of UTF-8 text — inside the 1–140 character gate.
+After writing, it reads the file back and verifies it matches the entry
+line exactly and is still within the gate, exiting non-zero if either
+check fails.
 
 ## Why this line
 

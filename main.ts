@@ -5,7 +5,7 @@
 // characters — to $MAKEFUN_OUTPUT_DIR/entry.txt, or /output/entry.txt when
 // the variable is unset. Node 22, standard library only, no network.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ENTRY =
@@ -34,4 +34,21 @@ if (ENTRY.length < 1 || ENTRY.length > 140) {
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), ENTRY, "utf8");
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, ENTRY, "utf8");
+
+// Post-write verification: read the file back and confirm it is exactly
+// the entry line and still inside the 1-140 character gate. A corrupted
+// or out-of-gate write must fail loudly instead of shipping silently.
+const written = readFileSync(outPath, "utf8");
+if (written !== ENTRY) {
+  console.error("error: entry.txt does not match the entry line");
+  process.exit(1);
+}
+if (written.length < 1 || written.length > 140) {
+  console.error(
+    `error: written entry must be 1-140 characters, got ${written.length}`,
+  );
+  process.exit(1);
+}
+console.log(`verified: entry.txt (${written.length} chars) matches the entry line`);
